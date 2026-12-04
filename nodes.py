@@ -351,10 +351,14 @@ def _render_styled_text_layer(
         color_img.putalpha(mask)
         target.alpha_composite(color_img)
 
+    def paste_drop_shadow(extra_sw: int = sw, alpha: int = 170) -> None:
+        if sh_off <= 0:
+            return
+        sh_mask = draw_glyph_mask(sh_off, sh_off, extra_sw).filter(ImageFilter.GaussianBlur(max(1, 2 * ss)))
+        paste_colored_mask(layer, sh_mask, (0, 0, 0), alpha)
+
     if art_style == "Clean Solid":
-        if sh_off > 0:
-            sh_mask = draw_glyph_mask(sh_off, sh_off, sw).filter(ImageFilter.GaussianBlur(max(1, 2 * ss)))
-            paste_colored_mask(layer, sh_mask, (0, 0, 0), 140)
+        paste_drop_shadow(sw, 155)
         d = ImageDraw.Draw(layer)
         d.multiline_text(
             (draw_x, draw_y),
@@ -367,6 +371,7 @@ def _render_styled_text_layer(
         )
 
     elif art_style == "Neon Glow":
+        paste_drop_shadow(sw, 165)
         base_mask = draw_glyph_mask(0, 0, 0)
         for radius, alpha in ((22 * ss, 90), (10 * ss, 150), (4 * ss, 210)):
             glow = base_mask.filter(ImageFilter.GaussianBlur(radius))
@@ -432,6 +437,7 @@ def _render_styled_text_layer(
             radius=max(6, 12 * ss),
             fill=(10, 12, 18, 190),
         )
+        paste_drop_shadow(sw, 150)
         d.multiline_text(
             (draw_x, draw_y),
             text,
@@ -443,6 +449,7 @@ def _render_styled_text_layer(
         )
 
     elif art_style == "Cyberpunk Gradient":
+        paste_drop_shadow(sw, 165)
         c1 = secondary_rgb
         c2 = (255, 0, 175) if primary_rgb == (255, 255, 255) else primary_rgb
         base_mask = draw_glyph_mask(0, 0, 0)
@@ -507,12 +514,10 @@ def _render_styled_text_layer(
             stops, glow_rgb, primary_rgb, secondary_rgb, is_metallic=(art_style == "Rose Gold Metallic")
         )
         base_mask = draw_glyph_mask(0, 0, 0)
+        paste_drop_shadow(sw, 165)
         if glow_rgb is not None:
             glow_img = base_mask.filter(ImageFilter.GaussianBlur(12 * ss))
             paste_colored_mask(layer, glow_img, glow_rgb, 145)
-        elif sh_off > 0:
-            sh_mask = draw_glyph_mask(sh_off, sh_off, sw).filter(ImageFilter.GaussianBlur(max(1, 2 * ss)))
-            paste_colored_mask(layer, sh_mask, (15, 10, 18), 165)
 
         if sw > 0:
             stroke_mask = draw_glyph_mask(0, 0, sw)
@@ -545,6 +550,7 @@ def _render_styled_text_layer(
             outline=(255, 255, 255, 145),
             width=max(1, 2 * ss),
         )
+        paste_drop_shadow(sw, 150)
         d.multiline_text(
             (draw_x, draw_y),
             text,
@@ -574,6 +580,7 @@ def _render_styled_text_layer(
         )
 
     elif art_style == "Glitch RGB Split":
+        paste_drop_shadow(sw, 155)
         split_off = max(3 * ss, sh_off)
         paste_colored_mask(layer, draw_glyph_mask(-split_off, 0, sw), (0, 240, 255), 210)
         paste_colored_mask(layer, draw_glyph_mask(split_off, 0, sw), (255, 35, 95), 210)
@@ -640,11 +647,9 @@ def _render_styled_text_layer(
             stops, glow_rgb, primary_rgb, secondary_rgb, is_metallic=(art_style in metallic_set)
         )
         base_mask = draw_glyph_mask(0, 0, 0)
+        paste_drop_shadow(sw, 165)
         if glow_rgb is not None:
             paste_colored_mask(layer, base_mask.filter(ImageFilter.GaussianBlur(10 * ss)), glow_rgb, 135)
-        elif sh_off > 0:
-            sh_mask = draw_glyph_mask(sh_off, sh_off, sw).filter(ImageFilter.GaussianBlur(max(1, 2 * ss)))
-            paste_colored_mask(layer, sh_mask, (10, 10, 14), 165)
         if sw > 0:
             paste_colored_mask(layer, draw_glyph_mask(0, 0, sw), stroke_rgb, 255)
         grad = _create_vertical_gradient(canvas_w, canvas_h, stops).convert("RGBA")
@@ -668,6 +673,7 @@ def _render_styled_text_layer(
         if secondary_rgb != (0, 240, 255):
             glow_rgb = secondary_rgb
         base_mask = draw_glyph_mask(0, 0, 0)
+        paste_drop_shadow(sw, 165)
         for radius, alpha in ((20 * ss, 90), (9 * ss, 150), (3 * ss, 200)):
             paste_colored_mask(layer, base_mask.filter(ImageFilter.GaussianBlur(radius)), glow_rgb, alpha)
         d = ImageDraw.Draw(layer)
@@ -704,6 +710,7 @@ def _render_styled_text_layer(
             outline=outline_rgba,
             width=max(2, 3 * ss) if outline_rgba else 0,
         )
+        paste_drop_shadow(sw if art_style not in ("Minimal White Pill", "YouTube Highlight") else 0, 140)
         d.multiline_text(
             (draw_x, draw_y), text, font=font,
             fill=(*txt_rgb, 255),

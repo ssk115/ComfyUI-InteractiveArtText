@@ -774,6 +774,10 @@ app.registerExtension({
                 const ly = (idx - (lines.length - 1) / 2) * lineHeight;
 
                 if (artStyle === "Neon Glow" || PREVIEW_NEON_STYLES[artStyle]) {
+                    if (scaledShadow > 0) {
+                        ctx.fillStyle = "rgba(0,0,0,0.65)";
+                        ctx.fillText(line, scaledShadow, ly + scaledShadow);
+                    }
                     const baseNeon = PREVIEW_NEON_STYLES[artStyle] || { core: primaryColor, glow: secondaryColor };
                     const coreCol = primaryColor !== "#FFFFFF" ? primaryColor : baseNeon.core;
                     const glowCol = secondaryColor !== "#00F0FF" ? secondaryColor : baseNeon.glow;
@@ -788,6 +792,10 @@ app.registerExtension({
                 }
 
                 if (artStyle === "Glitch RGB Split") {
+                    if (scaledShadow > 0) {
+                        ctx.fillStyle = "rgba(0,0,0,0.6)";
+                        ctx.fillText(line, scaledShadow, ly + scaledShadow);
+                    }
                     const split = Math.max(2, scaledShadow);
                     ctx.fillStyle = "rgba(0, 240, 255, 0.85)";
                     ctx.fillText(line, -split, ly);
@@ -809,11 +817,21 @@ app.registerExtension({
                     const off = Math.max(3.5, scaledShadow);
                     ctx.fillStyle = "#000000";
                     ctx.fillText(line, off, ly + off);
-                } else if (scaledShadow > 0 && !isBox && artStyle !== "Glitch RGB Split") {
-                    ctx.shadowColor = "rgba(0,0,0,0.65)";
+                } else if (scaledShadow > 0 && artStyle !== "Glitch RGB Split") {
+                    ctx.save();
+                    ctx.shadowColor = "rgba(0,0,0,0.68)";
                     ctx.shadowBlur = 4;
                     ctx.shadowOffsetX = scaledShadow;
                     ctx.shadowOffsetY = scaledShadow;
+                    ctx.fillStyle = "rgba(0,0,0,0.01)";
+                    if (scaledStroke > 0) {
+                        ctx.lineWidth = scaledStroke * 2;
+                        ctx.strokeStyle = "rgba(0,0,0,0.68)";
+                        ctx.lineJoin = "round";
+                        ctx.strokeText(line, 0, ly);
+                    }
+                    ctx.fillText(line, 0, ly);
+                    ctx.restore();
                 }
 
                 const vPreset = PREVIEW_VERTICAL_STYLES[artStyle];
