@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-interactivearttext"
+description = "Interactive Art Text Overlay custom node for ComfyUI with 50 art styles, live canvas drag/scale/rotate preview, color picker, and batch video support."
+version = "1.0.0"
+license = { text = "CC-BY-ND-4.0" }
+dependencies = ["Pillow>=10.0.0", "numpy>=1.24.0"]
+
+[project.urls]
+Repository = "https://github.com/ssk115/ComfyUI-InteractiveArtText"
+
+[tool.comfy]
+PublisherId = "ssk115"
+DisplayName = "ComfyUI-InteractiveArtText"
+Icon = ""
