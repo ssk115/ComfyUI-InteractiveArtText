@@ -819,18 +819,16 @@ app.registerExtension({
                     ctx.fillText(line, off, ly + off);
                 } else if (scaledShadow > 0 && artStyle !== "Glitch RGB Split") {
                     ctx.save();
-                    ctx.shadowColor = "rgba(0,0,0,0.68)";
-                    ctx.shadowBlur = 4;
-                    ctx.shadowOffsetX = scaledShadow;
-                    ctx.shadowOffsetY = scaledShadow;
-                    ctx.fillStyle = "rgba(0,0,0,0.01)";
-                    if (scaledStroke > 0) {
+                    ctx.shadowColor = "rgba(0,0,0,0.45)";
+                    ctx.shadowBlur = 2;
+                    ctx.fillStyle = "rgba(0,0,0,0.68)";
+                    if (scaledStroke > 0 && artStyle !== "Minimal White Pill" && artStyle !== "YouTube Highlight") {
                         ctx.lineWidth = scaledStroke * 2;
                         ctx.strokeStyle = "rgba(0,0,0,0.68)";
                         ctx.lineJoin = "round";
-                        ctx.strokeText(line, 0, ly);
+                        ctx.strokeText(line, scaledShadow, ly + scaledShadow);
                     }
-                    ctx.fillText(line, 0, ly);
+                    ctx.fillText(line, scaledShadow, ly + scaledShadow);
                     ctx.restore();
                 }
 
